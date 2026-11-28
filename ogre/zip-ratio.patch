@@ -1,0 +1,17 @@
+diff --git a/OgreMain/src/OgreZip.cpp b/OgreMain/src/OgreZip.cpp
+index 479e2bf..f60a7c6 100644
+--- a/OgreMain/src/OgreZip.cpp
++++ b/OgreMain/src/OgreZip.cpp
+@@ -189,7 +189,11 @@ namespace {
+         size_t compSize  = zip_entry_comp_size(mZipFile);
+         // repetitive log files have a typical ratio of ~50:1, XML 30:1, images 5:1
+         const size_t MAX_RATIO = 100;
+-        if ((entrySize > 0 && (compSize == 0 || entrySize / compSize > MAX_RATIO)) || compSize > mBuffer->size())
++        // RoR: uniform textures (e.g. single-colour terrain layers in DDS) easily exceed 100:1 -
++        // only treat a high ratio as suspicious for really large entries
++        const size_t MIN_BOMB_SIZE = size_t(256) << 20; // 256 MB
++        if ((entrySize > 0 && (compSize == 0 || (entrySize / compSize > MAX_RATIO && entrySize > MIN_BOMB_SIZE))) ||
++            compSize > mBuffer->size())
+         {
+             zip_entry_close(mZipFile);
+             OGRE_EXCEPT(Exception::ERR_INVALIDPARAMS,
