@@ -11,9 +11,11 @@ endif ()
 ExternalProject_Add(
         ogre
         DEPENDS ${OGRE_DEPS}
-        URL https://github.com/OGRECave/ogre/archive/refs/tags/v1.11.6.tar.gz
-        URL_MD5 36ca3915aa41a0351bdf08b3953e9ae2
-        PATCH_COMMAND ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/scriptlexer.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/fixsamples.patch
+        GIT_REPOSITORY https://github.com/OGRECave/ogre.git
+        GIT_TAG v14.6.3
+        GIT_SHALLOW TRUE
+        UPDATE_DISCONNECTED TRUE
+        PATCH_COMMAND ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/scriptlexer.patch
         CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX=${DEPENDENCIES_OUTPUT_DIR}
         -DOGRE_DEPENDENCIES_DIR=${DEPENDENCIES_OUTPUT_DIR}
@@ -31,6 +33,7 @@ ExternalProject_Add(
         -DOGRE_BUILD_SAMPLES=OFF
         -DOGRE_BUILD_TOOLS=ON
         -DOGRE_RESOURCEMANAGER_STRICT=0
+        -DOGRE_NODELESS_POSITIONING=ON
         -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
         -DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}
         -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
