@@ -1,0 +1,23 @@
+diff --git a/RenderSystems/Vulkan/src/OgreVulkanWindow.cpp b/RenderSystems/Vulkan/src/OgreVulkanWindow.cpp
+index 2e0cdc2..1998f77 100644
+--- a/RenderSystems/Vulkan/src/OgreVulkanWindow.cpp
++++ b/RenderSystems/Vulkan/src/OgreVulkanWindow.cpp
+@@ -377,9 +377,18 @@ namespace Ogre
+     //-------------------------------------------------------------------------
+     void VulkanWindow::destroy( void )
+     {
++        // RoR: destroy() is called on WM_CLOSE (Alt+F4, the X button) and again by the destructor.
++        // Without mClosed the application kept rendering into the destroyed window
++        // (assert mSwapchainStatus != SwapchainReleased), and the second call freed everything twice.
++        if( mClosed )
++            return;
++        mClosed = true;
++
+         destroySwapchain();
+         delete mTexture;
++        mTexture = 0;
+         delete mDepthTexture;
++        mDepthTexture = 0;
+         if( mSurfaceKHR )
+         {
+             vkDestroySurfaceKHR( mDevice->mInstance, mSurfaceKHR, 0 );
