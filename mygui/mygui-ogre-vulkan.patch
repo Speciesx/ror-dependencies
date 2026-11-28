@@ -1,0 +1,15 @@
+diff --git a/Platforms/OgrePlatform/src/MyGUI_OgreRenderManager.cpp b/Platforms/OgrePlatform/src/MyGUI_OgreRenderManager.cpp
+index 0886168..61c2253 100644
+--- a/Platforms/OgrePlatform/src/MyGUI_OgreRenderManager.cpp
++++ b/Platforms/OgrePlatform/src/MyGUI_OgreRenderManager.cpp
+@@ -470,6 +470,10 @@ namespace MyGUI
+ 	std::string OgreRenderManager::getShaderExtension(bool glesToGl) const
+ 	{
+ 		std::string shaderLanguage;
++		// RoR: Vulkan has no "glsl"/"hlsl" factory, shaders go through the GLSLang plugin (GLSL -> SPIR-V)
++		if (Ogre::Root::getSingleton().getRenderSystem()->getName().find("Vulkan") != std::string::npos &&
++			Ogre::HighLevelGpuProgramManager::getSingleton().isLanguageSupported("glslang"))
++			return "glslang";
+ 		if (Ogre::HighLevelGpuProgramManager::getSingleton().isLanguageSupported("glsl"))
+ 			return "glsl";
+ 		else if (Ogre::HighLevelGpuProgramManager::getSingleton().isLanguageSupported("glsles"))

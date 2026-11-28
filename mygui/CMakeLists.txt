@@ -9,6 +9,7 @@ ExternalProject_Add(
         GIT_TAG v3.5.4
         GIT_SHALLOW TRUE
         UPDATE_DISCONNECTED TRUE
+        PATCH_COMMAND ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/mygui-ogre-vulkan.patch
         CMAKE_ARGS
         -DCMAKE_POLICY_VERSION_MINIMUM=3.5
         -DMYGUI_RENDERSYSTEM=3
