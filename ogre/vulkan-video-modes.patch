@@ -1,0 +1,68 @@
+diff --git a/RenderSystems/Vulkan/src/OgreVulkanRenderSystem.cpp b/RenderSystems/Vulkan/src/OgreVulkanRenderSystem.cpp
+index ee9c48e..c4861ff 100644
+--- a/RenderSystems/Vulkan/src/OgreVulkanRenderSystem.cpp
++++ b/RenderSystems/Vulkan/src/OgreVulkanRenderSystem.cpp
+@@ -51,6 +51,19 @@ THE SOFTWARE.
+ 
+ #include "OgreVulkanWindow.h"
+ #include "OgrePixelFormat.h"
++#include "OgreStringConverter.h"
++
++#include <algorithm>
++
++#if OGRE_PLATFORM == OGRE_PLATFORM_WIN32
++#   ifndef WIN32_LEAN_AND_MEAN
++#       define WIN32_LEAN_AND_MEAN
++#   endif
++#   ifndef NOMINMAX
++#       define NOMINMAX
++#   endif
++#   include <windows.h>
++#endif
+ 
+ #define VULKAN_MAX_TEXTURE_UNITS 16
+ 
+@@ -354,6 +367,43 @@ namespace Ogre
+         opt.immutable = false;
+ 
+         mOptions[opt.name] = opt;
++
++#if OGRE_PLATFORM == OGRE_PLATFORM_WIN32
++        // RoR: the base class only offers 3 placeholder video modes - list the real desktop modes instead
++        {
++            std::vector<std::pair<DWORD, DWORD>> modes;
++            DEVMODEW dm = {};
++            dm.dmSize = sizeof(dm);
++            for (DWORD i = 0; EnumDisplaySettingsW(NULL, i, &dm); ++i)
++            {
++                if (dm.dmBitsPerPel < 32 || dm.dmPelsWidth < 800 || dm.dmPelsHeight < 600)
++                    continue;
++                std::pair<DWORD, DWORD> mode(dm.dmPelsWidth, dm.dmPelsHeight);
++                if (std::find(modes.begin(), modes.end(), mode) == modes.end())
++                    modes.push_back(mode);
++            }
++            if (!modes.empty())
++            {
++                std::sort(modes.begin(), modes.end());
++                ConfigOption& vm = mOptions["Video Mode"];
++                vm.possibleValues.clear();
++                for (const auto& mode : modes)
++                    vm.possibleValues.push_back(StringConverter::toString(mode.first) + " x " +
++                                                StringConverter::toString(mode.second));
++                // default to the current desktop mode - the largest mode may be a VSR/DSR super-resolution
++                vm.currentValue = vm.possibleValues.back();
++                DEVMODEW cur = {};
++                cur.dmSize = sizeof(cur);
++                if (EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &cur))
++                {
++                    String desktop = StringConverter::toString(cur.dmPelsWidth) + " x " +
++                                     StringConverter::toString(cur.dmPelsHeight);
++                    if (std::find(vm.possibleValues.begin(), vm.possibleValues.end(), desktop) != vm.possibleValues.end())
++                        vm.currentValue = desktop;
++                }
++            }
++        }
++#endif
+     }
+     //-------------------------------------------------------------------------
+     void VulkanRenderSystem::setConfigOption( const String &name, const String &value )
