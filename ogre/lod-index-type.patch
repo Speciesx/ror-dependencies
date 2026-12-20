@@ -1,0 +1,125 @@
+diff --git a/Components/MeshLodGenerator/include/OgreLodOutputProvider.h b/Components/MeshLodGenerator/include/OgreLodOutputProvider.h
+index bd62a55..bde9d07 100644
+--- a/Components/MeshLodGenerator/include/OgreLodOutputProvider.h
++++ b/Components/MeshLodGenerator/include/OgreLodOutputProvider.h
+@@ -82,9 +82,10 @@ protected:
+     // TODO: remove implementation and make pure virtual. These are just to make the compressed version work.
+     virtual size_t getSubMeshCount() { return 0; } // = 0;
+ 
+-    HardwareIndexBufferPtr createIndexBuffer(size_t indexCount);
++    /// @param indexType must be the width the indices are written with (that of the source submesh)
++    HardwareIndexBufferPtr createIndexBuffer(size_t indexCount, HardwareIndexBuffer::IndexType indexType);
+     // TODO: remove implementation and make pure virtual. These are just to make the compressed version work.
+-    virtual HardwareIndexBufferPtr createIndexBufferImpl(size_t indexCount) { return nullptr; } // = 0;
++    virtual HardwareIndexBufferPtr createIndexBufferImpl(size_t indexCount, HardwareIndexBuffer::IndexType indexType) { return nullptr; } // = 0;
+ 
+     // TODO: remove implementation and make pure virtual. These are just to make the compressed version work.
+     virtual void createSubMeshLodIndexData(size_t subMeshIndex, int lodIndex, const HardwareIndexBufferPtr & indexBuffer, size_t indexStart, size_t indexCount) {} // = 0;
+diff --git a/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp b/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp
+index 3d965c5..b5ca884 100644
+--- a/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp
++++ b/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp
+@@ -101,6 +101,12 @@ namespace Ogre
+         }
+     }
+ 
++    /// The writers below use the index size of the source submesh, so the buffers must have the same width
++    inline HardwareIndexBuffer::IndexType getIndexType(LodData * data, size_t submeshID)
++    {
++        return data->mIndexBufferInfoList[submeshID].indexSize == 2 ? HardwareIndexBuffer::IT_16BIT : HardwareIndexBuffer::IT_32BIT;
++    }
++
+     inline void writeTriangle(LodData * data, size_t i)
+     {
+         if (data->mIndexBufferInfoList[data->mTriangleList[i].submeshID].indexSize == 2) {
+@@ -140,7 +146,7 @@ namespace Ogre
+         // Create buffers.
+         for (size_t i = 0; i < submeshCount; i++) {
+             size_t indexCount = data->mIndexBufferInfoList[i].indexCount;
+-            HardwareIndexBufferPtr indexBuffer = createIndexBuffer(indexCount);
++            HardwareIndexBufferPtr indexBuffer = createIndexBuffer(indexCount, getIndexType(data, i));
+ 
+             createSubMeshLodIndexData(i, lodIndex, indexBuffer, 0, indexBuffer->getNumIndexes());
+ 
+@@ -217,7 +223,7 @@ namespace Ogre
+             assert(data->mIndexBufferInfoList[i].prevIndexCount >= data->mIndexBufferInfoList[i].indexCount);
+             assert(data->mIndexBufferInfoList[i].prevIndexCount >= data->mIndexBufferInfoList[i].prevOnlyIndexCount);
+ 
+-            HardwareIndexBufferPtr indexBuffer = createIndexBuffer(data->mIndexBufferInfoList[i].indexCount + data->mIndexBufferInfoList[i].prevOnlyIndexCount);
++            HardwareIndexBufferPtr indexBuffer = createIndexBuffer(data->mIndexBufferInfoList[i].indexCount + data->mIndexBufferInfoList[i].prevOnlyIndexCount, getIndexType(data, i));
+             lockedBuffers.push_back(indexBuffer);
+ 
+             data->mIndexBufferInfoList[i].buf.pshort = (unsigned short*) indexBuffer->lock(HardwareBuffer::HBL_DISCARD);
+@@ -359,13 +365,13 @@ namespace Ogre
+         }
+     }
+ 
+-    HardwareIndexBufferPtr LodOutputProvider::createIndexBuffer(size_t indexCount)
++    HardwareIndexBufferPtr LodOutputProvider::createIndexBuffer(size_t indexCount, HardwareIndexBuffer::IndexType indexType)
+     {
+         //If the index is empty we need to create a "dummy" triangle, just to keep the index buffer from being empty.
+         //The main reason for this is that the OpenGL render system will crash with a segfault unless the index has some values.
+         //This should hopefully be removed with future versions of Ogre. The most preferred solution would be to add the
+         //ability for a submesh to be excluded from rendering for a given LOD (which isn't possible currently 2012-12-09).
+-        HardwareIndexBufferPtr buffer = createIndexBufferImpl(indexCount ? indexCount : 3);
++        HardwareIndexBufferPtr buffer = createIndexBufferImpl(indexCount ? indexCount : 3, indexType);
+ 
+         //Check if we should fill it with a "dummy" triangle.
+         if (indexCount == 0)
+diff --git a/Components/MeshLodGenerator/src/OgreLodOutputProviderBuffer.cpp b/Components/MeshLodGenerator/src/OgreLodOutputProviderBuffer.cpp
+index a447ab0..3c1aff1 100644
+--- a/Components/MeshLodGenerator/src/OgreLodOutputProviderBuffer.cpp
++++ b/Components/MeshLodGenerator/src/OgreLodOutputProviderBuffer.cpp
+@@ -74,9 +74,8 @@ namespace Ogre
+         return mBuffer.submesh.size();
+     }
+ 
+-    HardwareIndexBufferPtr LodOutputProviderBuffer::createIndexBufferImpl(size_t indexCount)
++    HardwareIndexBufferPtr LodOutputProviderBuffer::createIndexBufferImpl(size_t indexCount, HardwareIndexBuffer::IndexType indexType)
+     {
+-        auto indexType = indexCount - 1 <= std::numeric_limits<uint16>::max() ? HardwareIndexBuffer::IT_16BIT : HardwareIndexBuffer::IT_32BIT;
+         DefaultHardwareBufferManagerBase bfrMgr;
+         return bfrMgr.createIndexBuffer(indexType, indexCount, HBU_CPU_ONLY);
+     }
+diff --git a/Components/MeshLodGenerator/src/OgreLodOutputProviderBuffer.h b/Components/MeshLodGenerator/src/OgreLodOutputProviderBuffer.h
+index 223e583..64816cc 100644
+--- a/Components/MeshLodGenerator/src/OgreLodOutputProviderBuffer.h
++++ b/Components/MeshLodGenerator/src/OgreLodOutputProviderBuffer.h
+@@ -54,7 +54,7 @@ protected:
+ 
+     size_t getSubMeshCount() override;
+ 
+-    HardwareIndexBufferPtr createIndexBufferImpl(size_t indexCount) override;
++    HardwareIndexBufferPtr createIndexBufferImpl(size_t indexCount, HardwareIndexBuffer::IndexType indexType) override;
+ 
+     void createSubMeshLodIndexData(size_t subMeshIndex, int lodIndex, const HardwareIndexBufferPtr & indexBuffer, size_t indexStart, size_t indexCount) override;
+ };
+diff --git a/Components/MeshLodGenerator/src/OgreLodOutputProviderMesh.cpp b/Components/MeshLodGenerator/src/OgreLodOutputProviderMesh.cpp
+index 120c65e..916fc96 100644
+--- a/Components/MeshLodGenerator/src/OgreLodOutputProviderMesh.cpp
++++ b/Components/MeshLodGenerator/src/OgreLodOutputProviderMesh.cpp
+@@ -50,10 +50,8 @@ namespace Ogre
+         return mMesh->getNumSubMeshes();
+     }
+ 
+-    HardwareIndexBufferPtr LodOutputProviderMesh::createIndexBufferImpl(size_t indexCount)
++    HardwareIndexBufferPtr LodOutputProviderMesh::createIndexBufferImpl(size_t indexCount, HardwareIndexBuffer::IndexType indexType)
+     {
+-        auto indexType = indexCount - 1 <= std::numeric_limits<uint16>::max() ? HardwareIndexBuffer::IT_16BIT : HardwareIndexBuffer::IT_32BIT;
+-
+         return mMesh->getHardwareBufferManager()->createIndexBuffer(indexType, indexCount, mMesh->getIndexBufferUsage(), mMesh->isIndexBufferShadowed());
+     }
+ 
+diff --git a/Components/MeshLodGenerator/src/OgreLodOutputProviderMesh.h b/Components/MeshLodGenerator/src/OgreLodOutputProviderMesh.h
+index 2e1b693..db1f722 100644
+--- a/Components/MeshLodGenerator/src/OgreLodOutputProviderMesh.h
++++ b/Components/MeshLodGenerator/src/OgreLodOutputProviderMesh.h
+@@ -53,7 +53,7 @@ protected:
+ 
+     size_t getSubMeshCount() override;
+ 
+-    HardwareIndexBufferPtr createIndexBufferImpl(size_t indexCount) override;
++    HardwareIndexBufferPtr createIndexBufferImpl(size_t indexCount, HardwareIndexBuffer::IndexType indexType) override;
+ 
+     void createSubMeshLodIndexData(size_t subMeshIndex, int lodIndex, const HardwareIndexBufferPtr & indexBuffer, size_t indexStart, size_t indexCount) override;
+ };
