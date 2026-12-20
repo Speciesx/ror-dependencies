@@ -1,8 +1,8 @@
 diff --git a/OgreMain/src/OgreDDSCodec.cpp b/OgreMain/src/OgreDDSCodec.cpp
-index 88e0c2c..3f1ddb1 100644
+index 88e0c2c..76c4b4b 100644
 --- a/OgreMain/src/OgreDDSCodec.cpp
 +++ b/OgreMain/src/OgreDDSCodec.cpp
-@@ -859,9 +859,14 @@ namespace {
+@@ -859,10 +859,22 @@ namespace {
  
          if (PixelUtil::isCompressed(sourceFormat))
          {
@@ -16,5 +16,13 @@ index 88e0c2c..3f1ddb1 100644
 -                mDecodeEnforce)
 +                mDecodeEnforce || (isDXT && !isBlockAligned))
              {
++                if (isDXT && !isBlockAligned)
++                {
++                    LogManager::getSingleton().logWarning(
++                        StringUtil::format("DDSCodec: '%s' is %ux%u, not a multiple of 4: decompressed on load. "
++                                           "Resize the texture to a multiple of 4 to keep it compressed.",
++                                           stream->getName().c_str(), header.width, header.height));
++                }
                  // We'll need to decompress
                  decompressDXT = true;
+                 // Convert format
