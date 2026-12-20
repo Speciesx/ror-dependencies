@@ -42,3 +42,8 @@ ExternalProject_Add(
         -DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}
         -DCMAKE_CXX_COMPILER_LAUNCHER=${CMAKE_CXX_COMPILER_LAUNCHER}
 )
+
+# The patches apply to the pristine OGRE source only: when a patch changes or one is added, extract the
+# archive again (it stays cached in the Download folder) instead of patching the already patched source.
+file(GLOB OGRE_PATCH_FILES ${CMAKE_CURRENT_SOURCE_DIR}/*.patch)
+ExternalProject_Add_StepDependencies(ogre download ${OGRE_PATCH_FILES})
