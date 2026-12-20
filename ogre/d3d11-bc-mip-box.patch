@@ -1,0 +1,17 @@
+diff --git a/RenderSystems/Direct3D11/src/OgreD3D11HardwarePixelBuffer.cpp b/RenderSystems/Direct3D11/src/OgreD3D11HardwarePixelBuffer.cpp
+index c519bcf..8b0e754 100644
+--- a/RenderSystems/Direct3D11/src/OgreD3D11HardwarePixelBuffer.cpp
++++ b/RenderSystems/Direct3D11/src/OgreD3D11HardwarePixelBuffer.cpp
+@@ -329,6 +329,12 @@ namespace Ogre {
+             UINT srcRowPitch, srcDepthPitch;
+             if (PixelUtil::isCompressed(src.format))
+             {
++                // Block compressed mip levels are stored in whole 4x4 blocks: a level of 100x75 texels has 100x76
++                // (its physical size), and D3D11 drops an update whose box is not block aligned. The source holds
++                // whole blocks, too.
++                dstBox.right  = std::min<UINT>((dstBox.right + 3) & ~3u, (UINT(mWidth) + 3) & ~3u);
++                dstBox.bottom = std::min<UINT>((dstBox.bottom + 3) & ~3u, (UINT(mHeight) + 3) & ~3u);
++
+                 // pitches in blocks - consecutive layout assumed
+                 srcRowPitch   = PixelUtil::getMemorySize(src.getWidth(), 1, 1, src.format);
+                 srcDepthPitch = PixelUtil::getMemorySize(src.getWidth(), src.getHeight(), 1, src.format);
