@@ -11,11 +11,9 @@ endif ()
 ExternalProject_Add(
         ogre
         DEPENDS ${OGRE_DEPS}
-        GIT_REPOSITORY https://github.com/OGRECave/ogre.git
-        GIT_TAG v14.6.4
-        GIT_SHALLOW TRUE
-        UPDATE_DISCONNECTED TRUE
-        PATCH_COMMAND ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/vulkan-video-modes.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/vulkan-window-close.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/zip-ratio.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/stbi-16bit-la.patch
+        # OGRE master, pinned to one commit (14.6.5 in development) - a commit hash can't be fetched shallow
+        URL https://github.com/OGRECave/ogre/archive/6edc6be4b56127b36af8013aa7d5de277d574c46.tar.gz
+        PATCH_COMMAND ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/vulkan-video-modes.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/zip-ratio.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/stbi-16bit-la.patch
         CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX=${DEPENDENCIES_OUTPUT_DIR}
         -DOGRE_DEPENDENCIES_DIR=${DEPENDENCIES_OUTPUT_DIR}
