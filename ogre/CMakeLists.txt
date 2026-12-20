@@ -13,7 +13,7 @@ ExternalProject_Add(
         DEPENDS ${OGRE_DEPS}
         # OGRE master, pinned to one commit (14.6.5 in development, with PR 3976) - a commit hash can't be fetched shallow
         URL https://github.com/OGRECave/ogre/archive/7053d66f1d2e4a1bfdc71d318eb36654fcde05b0.tar.gz
-        PATCH_COMMAND ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/vulkan-video-modes.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/lod-index-type.patch
+        PATCH_COMMAND ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/vulkan-video-modes.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/lod-index-type.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/dds-block-align.patch
         CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX=${DEPENDENCIES_OUTPUT_DIR}
         -DOGRE_DEPENDENCIES_DIR=${DEPENDENCIES_OUTPUT_DIR}

@@ -1,0 +1,20 @@
+diff --git a/OgreMain/src/OgreDDSCodec.cpp b/OgreMain/src/OgreDDSCodec.cpp
+index 88e0c2c..3f1ddb1 100644
+--- a/OgreMain/src/OgreDDSCodec.cpp
++++ b/OgreMain/src/OgreDDSCodec.cpp
+@@ -859,9 +859,14 @@ namespace {
+ 
+         if (PixelUtil::isCompressed(sourceFormat))
+         {
++            // Block compressed textures must be a multiple of the 4x4 block size, render systems like D3D9 and D3D11
++            // reject anything else. The software decompression below handles partial blocks.
++            const bool isDXT = sourceFormat == PF_DXT1 || sourceFormat == PF_DXT2 || sourceFormat == PF_DXT3 ||
++                               sourceFormat == PF_DXT4 || sourceFormat == PF_DXT5;
++            const bool isBlockAligned = (header.width % 4 == 0) && (header.height % 4 == 0);
+             if (Root::getSingleton().getRenderSystem() == NULL ||
+                 !Root::getSingleton().getRenderSystem()->getCapabilities()->hasCapability(RSC_TEXTURE_COMPRESSION_DXT) ||
+-                mDecodeEnforce)
++                mDecodeEnforce || (isDXT && !isBlockAligned))
+             {
+                 // We'll need to decompress
+                 decompressDXT = true;
