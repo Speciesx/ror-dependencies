@@ -53,6 +53,7 @@ option(BUILD_SOCKETW "Build SocketW networking library" ON)
 option(BUILD_CAELUM "Build Caelum library (not used with OGRE 14, SkyX replaces it)" OFF)
 option(BUILD_RAPIDJSON "Build RapidJSON library" ON)
 option(BUILD_FMT "Build fmt" ON)
+option(BUILD_SDL "Build SDL3 library (window, keyboard, mouse)" ON)
 
 # Options with different default values on Windows and Linux
 cmake_dependent_option(BUILD_CURL "Build cURL library" ON WIN32 OFF)
@@ -136,6 +137,10 @@ endif ()
 
 if (BUILD_OIS)
     add_subdirectory(ois)
+endif ()
+
+if (BUILD_SDL)
+    add_subdirectory(sdl)
 endif ()
 
 if (BUILD_OGRE)

@@ -1,0 +1,25 @@
+
+load_from_json()
+
+# Only window, keyboard, mouse and game controllers are used
+ExternalProject_Add(
+        sdl
+        URL ${DOWNLOAD_URL}
+        URL_HASH SHA256=${DOWNLOAD_SHA256}
+        CMAKE_ARGS
+        -DCMAKE_INSTALL_PREFIX=${DEPENDENCIES_OUTPUT_DIR}
+        -DSDL_SHARED=ON
+        -DSDL_STATIC=OFF
+        -DSDL_TEST_LIBRARY=OFF
+        -DSDL_TESTS=OFF
+        -DSDL_EXAMPLES=OFF
+        -DSDL_AUDIO=OFF
+        -DSDL_CAMERA=OFF
+        -DSDL_GPU=OFF
+        -DSDL_RENDER=OFF
+        -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+        -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
+        -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
+        -DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}
+        -DCMAKE_CXX_COMPILER_LAUNCHER=${CMAKE_CXX_COMPILER_LAUNCHER}
+)
