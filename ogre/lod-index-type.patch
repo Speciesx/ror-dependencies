@@ -16,7 +16,7 @@ index bd62a55..bde9d07 100644
      // TODO: remove implementation and make pure virtual. These are just to make the compressed version work.
      virtual void createSubMeshLodIndexData(size_t subMeshIndex, int lodIndex, const HardwareIndexBufferPtr & indexBuffer, size_t indexStart, size_t indexCount) {} // = 0;
 diff --git a/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp b/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp
-index 3d965c5..b5ca884 100644
+index c5e3a13..aa42eb1 100644
 --- a/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp
 +++ b/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp
 @@ -101,6 +101,12 @@ namespace Ogre
@@ -41,16 +41,16 @@ index 3d965c5..b5ca884 100644
  
              createSubMeshLodIndexData(i, lodIndex, indexBuffer, 0, indexBuffer->getNumIndexes());
  
-@@ -217,7 +223,7 @@ namespace Ogre
-             assert(data->mIndexBufferInfoList[i].prevIndexCount >= data->mIndexBufferInfoList[i].indexCount);
+@@ -222,7 +228,7 @@ namespace Ogre
              assert(data->mIndexBufferInfoList[i].prevIndexCount >= data->mIndexBufferInfoList[i].prevOnlyIndexCount);
  
--            HardwareIndexBufferPtr indexBuffer = createIndexBuffer(data->mIndexBufferInfoList[i].indexCount + data->mIndexBufferInfoList[i].prevOnlyIndexCount);
-+            HardwareIndexBufferPtr indexBuffer = createIndexBuffer(data->mIndexBufferInfoList[i].indexCount + data->mIndexBufferInfoList[i].prevOnlyIndexCount, getIndexType(data, i));
-             lockedBuffers.push_back(indexBuffer);
+             size_t totalIndexCount = data->mIndexBufferInfoList[i].indexCount + data->mIndexBufferInfoList[i].prevOnlyIndexCount;
+-            HardwareIndexBufferPtr indexBuffer = createIndexBuffer(totalIndexCount);
++            HardwareIndexBufferPtr indexBuffer = createIndexBuffer(totalIndexCount, getIndexType(data, i));
  
-             data->mIndexBufferInfoList[i].buf.pshort = (unsigned short*) indexBuffer->lock(HardwareBuffer::HBL_DISCARD);
-@@ -359,13 +365,13 @@ namespace Ogre
+             // If empty, there is nothing to write and HBL_DISCARD would lose the "dummy" triangle.
+             if (totalIndexCount != 0)
+@@ -368,13 +374,13 @@ namespace Ogre
          }
      }
  
