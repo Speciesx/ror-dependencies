@@ -13,7 +13,7 @@ ExternalProject_Add(
         DEPENDS ${OGRE_DEPS}
         # OGRE master, pinned to one commit (14.6.5 in development, with PRs 3976, 3987 and 3988) - a commit hash can't be fetched shallow
         URL https://github.com/OGRECave/ogre/archive/93e9825481275904650105ada0efe0ab5920456e.tar.gz
-        PATCH_COMMAND ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/vulkan-video-modes.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/lod-index-type.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/dds-block-align.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/d3d11-bc-mip-box.patch
+        PATCH_COMMAND ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/vulkan-video-modes.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/lod-index-type.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/lod-dummy-triangle.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/lod-config-init.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/dds-block-align.patch && ${PATCH_TOOL_SCRIPT} ${CMAKE_CURRENT_SOURCE_DIR}/d3d11-bc-mip-box.patch
         CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX=${DEPENDENCIES_OUTPUT_DIR}
         -DOGRE_DEPENDENCIES_DIR=${DEPENDENCIES_OUTPUT_DIR}

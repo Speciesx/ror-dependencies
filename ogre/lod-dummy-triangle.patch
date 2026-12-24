@@ -1,0 +1,71 @@
+diff --git a/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp b/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp
+index b5ca884..3f8c084 100644
+--- a/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp
++++ b/Components/MeshLodGenerator/src/OgreLodOutputProvider.cpp
+@@ -107,6 +107,19 @@ namespace Ogre
+         return data->mIndexBufferInfoList[submeshID].indexSize == 2 ? HardwareIndexBuffer::IT_16BIT : HardwareIndexBuffer::IT_32BIT;
+     }
+ 
++    /// Locks the buffer to fill it with the given number of indices.
++    /// If there are none, it gets a "dummy" triangle, because the GL render systems crash with an empty index buffer.
++    /// This must happen under the same lock: HBL_DISCARD drops what was written before.
++    inline void lockIndexBuffer(LodData * data, size_t submeshID, const HardwareIndexBufferPtr& buffer, size_t indexCount)
++    {
++        void* indices = buffer->lock(HardwareBuffer::HBL_DISCARD);
++        if (indexCount == 0)
++        {
++            memset(indices, 0, buffer->getSizeInBytes());
++        }
++        data->mIndexBufferInfoList[submeshID].buf.pshort = static_cast<unsigned short*>(indices);
++    }
++
+     inline void writeTriangle(LodData * data, size_t i)
+     {
+         if (data->mIndexBufferInfoList[data->mTriangleList[i].submeshID].indexSize == 2) {
+@@ -150,7 +163,7 @@ namespace Ogre
+ 
+             createSubMeshLodIndexData(i, lodIndex, indexBuffer, 0, indexBuffer->getNumIndexes());
+ 
+-            data->mIndexBufferInfoList[i].buf.pshort = (unsigned short*) indexBuffer->lock(HardwareBuffer::HBL_DISCARD);
++            lockIndexBuffer(data, i, indexBuffer, indexCount);
+ 
+             lockedBuffers.push_back(indexBuffer);
+         }
+@@ -223,10 +236,11 @@ namespace Ogre
+             assert(data->mIndexBufferInfoList[i].prevIndexCount >= data->mIndexBufferInfoList[i].indexCount);
+             assert(data->mIndexBufferInfoList[i].prevIndexCount >= data->mIndexBufferInfoList[i].prevOnlyIndexCount);
+ 
+-            HardwareIndexBufferPtr indexBuffer = createIndexBuffer(data->mIndexBufferInfoList[i].indexCount + data->mIndexBufferInfoList[i].prevOnlyIndexCount, getIndexType(data, i));
++            const size_t totalCount = data->mIndexBufferInfoList[i].indexCount + data->mIndexBufferInfoList[i].prevOnlyIndexCount;
++            HardwareIndexBufferPtr indexBuffer = createIndexBuffer(totalCount, getIndexType(data, i));
+             lockedBuffers.push_back(indexBuffer);
+ 
+-            data->mIndexBufferInfoList[i].buf.pshort = (unsigned short*) indexBuffer->lock(HardwareBuffer::HBL_DISCARD);
++            lockIndexBuffer(data, i, indexBuffer, totalCount);
+ 
+             // Set up one Lod
+             size_t indexCount = std::max<size_t>(data->mIndexBufferInfoList[i].prevIndexCount, 3u);
+@@ -367,21 +381,8 @@ namespace Ogre
+ 
+     HardwareIndexBufferPtr LodOutputProvider::createIndexBuffer(size_t indexCount, HardwareIndexBuffer::IndexType indexType)
+     {
+-        //If the index is empty we need to create a "dummy" triangle, just to keep the index buffer from being empty.
+-        //The main reason for this is that the OpenGL render system will crash with a segfault unless the index has some values.
+-        //This should hopefully be removed with future versions of Ogre. The most preferred solution would be to add the
+-        //ability for a submesh to be excluded from rendering for a given LOD (which isn't possible currently 2012-12-09).
+-        HardwareIndexBufferPtr buffer = createIndexBufferImpl(indexCount ? indexCount : 3, indexType);
+-
+-        //Check if we should fill it with a "dummy" triangle.
+-        if (indexCount == 0)
+-        {
+-            void * addr = buffer->lock(HardwareBuffer::HBL_DISCARD);
+-            memset(addr, 0, 3 * buffer->getIndexSize());
+-            buffer->unlock();
+-        }
+-
+-        return buffer;
++        // If it's empty there's space for a "dummy" triangle, see lockIndexBuffer()
++        return createIndexBufferImpl(indexCount ? indexCount : 3, indexType);
+     }
+ 
+ }
