@@ -1,13 +1,4 @@
 
-if (WIN32)
-        FetchContent_Declare(
-                directx
-                URL https://prdownloads.sourceforge.net/rigs-of-rods/DirectX-SDK.zip
-                URL_MD5 0bcec91bafb4d6727ca538be40ba2c39
-        )
-        FetchContent_MakeAvailable(directx)
-endif ()
-
 ExternalProject_Add(
         ogre
         DEPENDS ${OGRE_DEPS}
@@ -17,7 +8,6 @@ ExternalProject_Add(
         CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX=${DEPENDENCIES_OUTPUT_DIR}
         -DOGRE_DEPENDENCIES_DIR=${DEPENDENCIES_OUTPUT_DIR}
-        -DDXSDK_DIR=${directx_SOURCE_DIR}
         -DCMAKE_POLICY_VERSION_MINIMUM=3.5
         -DOGRE_BUILD_COMPONENT_BITES=ON
         -DOGRE_BUILD_COMPONENT_CSHARP=OFF
@@ -28,6 +18,9 @@ ExternalProject_Add(
         -DOGRE_BUILD_PLUGIN_PCZ=OFF
         -DOGRE_BUILD_PLUGIN_CG=OFF
         -DOGRE_BUILD_PLUGIN_GLSLANG=ON
+        # Direct3D 11 (default on Windows), OpenGL 3+ and Vulkan only
+        -DOGRE_BUILD_RENDERSYSTEM_D3D9=OFF
+        -DOGRE_BUILD_RENDERSYSTEM_GL=OFF
         -DOGRE_BUILD_RENDERSYSTEM_GL3PLUS=ON
         -DOGRE_BUILD_RENDERSYSTEM_GLES2=OFF
         -DOGRE_BUILD_RENDERSYSTEM_VULKAN=ON

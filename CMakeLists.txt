@@ -50,7 +50,6 @@ option(BUILD_MYGUI "Build MyGUI graphical UI library" ON)
 option(BUILD_OPENAL "Build OpenAL audio library" ON)
 option(BUILD_ANGELSCRIPT "Build AngelScript scripting library" ON)
 option(BUILD_SOCKETW "Build SocketW networking library" ON)
-option(BUILD_CAELUM "Build Caelum library (not used with OGRE 14, SkyX replaces it)" OFF)
 option(BUILD_RAPIDJSON "Build RapidJSON library" ON)
 option(BUILD_FMT "Build fmt" ON)
 option(BUILD_SDL "Build SDL3 library (window, keyboard, mouse)" ON)
@@ -156,10 +155,6 @@ endif ()
 
 if (BUILD_MYGUI)
     add_subdirectory(mygui)
-endif ()
-
-if (BUILD_CAELUM)
-    add_subdirectory(caelum)
 endif ()
 
 if (BUILD_SOCKETW)
