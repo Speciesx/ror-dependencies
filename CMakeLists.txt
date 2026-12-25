@@ -52,11 +52,10 @@ option(BUILD_ANGELSCRIPT "Build AngelScript scripting library" ON)
 option(BUILD_SOCKETW "Build SocketW networking library" ON)
 option(BUILD_RAPIDJSON "Build RapidJSON library" ON)
 option(BUILD_FMT "Build fmt" ON)
-option(BUILD_SDL "Build SDL3 library (window, keyboard, mouse)" ON)
+option(BUILD_SDL "Build SDL3 library (window and input)" ON)
 
 # Options with different default values on Windows and Linux
 cmake_dependent_option(BUILD_CURL "Build cURL library" ON WIN32 OFF)
-cmake_dependent_option(BUILD_OIS "Build ois" ON WIN32 OFF)
 
 # ------------------------------------------------------------------------------------------------#
 # General setup and initialization
@@ -132,10 +131,6 @@ endif ()
 
 if (BUILD_RAPIDJSON)
     add_subdirectory(rapidjson)
-endif ()
-
-if (BUILD_OIS)
-    add_subdirectory(ois)
 endif ()
 
 if (BUILD_SDL)

@@ -1,10 +1,6 @@
-if (BUILD_OIS)
-    set(EXTRA_DEPENDS ois)
-endif ()
-
 ExternalProject_Add(
         mygui
-        DEPENDS ogre ${EXTRA_DEPENDS}
+        DEPENDS ogre
         GIT_REPOSITORY https://github.com/MyGUI/mygui.git
         GIT_TAG v3.5.4
         GIT_SHALLOW TRUE
