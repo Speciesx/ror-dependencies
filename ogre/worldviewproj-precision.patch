@@ -1,0 +1,16 @@
+diff --git a/OgreMain/src/OgreAutoParamDataSource.cpp b/OgreMain/src/OgreAutoParamDataSource.cpp
+index 86f2374..f2861e4 100644
+--- a/OgreMain/src/OgreAutoParamDataSource.cpp
++++ b/OgreMain/src/OgreAutoParamDataSource.cpp
+@@ -511,8 +511,9 @@ namespace Ogre {
+     {
+         if (mWorldViewProjMatrixDirty)
+         {
+-            // (proj*view) * world: spares a matrix multiply, if only the renderable changes
+-            mWorldViewProjMatrix = getViewProjectionMatrix() * getWorldMatrix();
++            // proj * (view*world): far from the origin, (proj*view) * world loses so many digits of the depth
++            // that surfaces close to each other flicker
++            mWorldViewProjMatrix = getProjectionMatrix() * getWorldViewMatrix();
+             mWorldViewProjMatrixDirty = false;
+         }
+         return mWorldViewProjMatrix;

@@ -1,0 +1,13 @@
+diff --git a/Components/Terrain/src/OgreTerrainQuadTreeNode.cpp b/Components/Terrain/src/OgreTerrainQuadTreeNode.cpp
+index 29020e2..ca8bcfa 100644
+--- a/Components/Terrain/src/OgreTerrainQuadTreeNode.cpp
++++ b/Components/Terrain/src/OgreTerrainQuadTreeNode.cpp
+@@ -665,7 +665,7 @@ namespace Ogre
+         Real uvScale = 1.0f / (mTerrain->getSize() - 1);
+         const float* pBaseHeight = mTerrain->getHeightData(rect.left, rect.top);
+         const float* pBaseDelta = mTerrain->getDeltaData(rect.left, rect.top);
+-        uint16 rowskip = mTerrain->getSize() * inc;
++        uint32 rowskip = uint32(mTerrain->getSize()) * inc; // 4097 * 16 does not fit in 16 bits
+         uint16 destPosRowSkip = 0, destDeltaRowSkip = 0;
+         unsigned char* pRootPosBuf = 0;
+         unsigned char* pRootDeltaBuf = 0;
